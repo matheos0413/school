@@ -1,0 +1,62 @@
+<?php
+session_start();
+include __DIR__ . '/../db_connection.php';
+
+$error = '';
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $username = trim($_POST['username']);
+    $password = $_POST['password'];
+
+    $stmt = $conn->prepare("SELECT * FROM users WHERE username = ? AND role = 'cashier'");
+    $stmt->bind_param("s", $username);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $cashier = $result->fetch_assoc();
+
+    if ($cashier && ($password) == $cashier['password']) {
+        $_SESSION['cashier_username'] = $cashier['username'];
+        header("Location: cashier_dashboard.php");
+        exit;
+    }
+
+    $error = "Invalid cashier credentials.";
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cashier Login</title>
+    <link rel="stylesheet" href="../assets/css/auth.css">
+</head>
+<body class="auth-body">
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <img src="../Esrlogo.png" alt="ESR Logo">
+                <span>Escuela de Sto. Rosario</span>
+            </div>
+            <h1 class="auth-title">Cashier Portal</h1>
+            <p class="auth-subtitle">Sign in to process student payments and receipts.</p>
+            <?php if (!empty($error)): ?>
+                <div class="auth-error"><?= htmlspecialchars($error); ?></div>
+            <?php endif; ?>
+            <form class="auth-form" action="cashier_login.php" method="POST">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required autofocus>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+
+                <button type="submit" class="auth-btn">Login</button>
+            </form>
+            <div class="auth-footer">
+                <a href="../index.php">&larr; Back to homepage</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
